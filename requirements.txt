@@ -1,0 +1,10 @@
+flask
+numpy
+pillow
+pandas
+scikit-learn
+tensorflow
+cloudinary
+gunicorn
+python-dotenv
+pytz
