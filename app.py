@@ -97,7 +97,6 @@ def get_color(soil_type):
     else:
         return "Brown"
 
-
 # ----------------------------
 # Database Functions
 # ----------------------------
@@ -139,7 +138,6 @@ def save_history(color, ph, moisture, image_hash, image_url, soil_type, quality,
     conn.commit()
     conn.close()
 
-
 # ----------------------------
 # Routes
 # ----------------------------
@@ -147,6 +145,21 @@ def save_history(color, ph, moisture, image_hash, image_url, soil_type, quality,
 @app.route("/", methods=["GET"])
 def home():
     return "API is working"
+
+
+@app.route("/clear-history", methods=["DELETE"])
+def clear_history():
+
+    conn = sqlite3.connect("history.db")
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM history")
+    cursor.execute("DELETE FROM sqlite_sequence WHERE name='history'")
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": "History cleared successfully"})
 
 
 @app.route("/predict", methods=["POST"])
