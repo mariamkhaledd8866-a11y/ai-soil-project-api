@@ -86,7 +86,16 @@ def predict_soil_from_image(path):
     img_array = np.expand_dims(img_array, axis=0)
 
     prediction = image_model.predict(img_array)
-    return classes[np.argmax(prediction)]
+
+    class_index = np.argmax(prediction)
+    confidence = np.max(prediction)
+
+    predicted_class = classes[class_index]
+
+    if predicted_class == "NotSoil":
+        return "No matching", confidence
+
+    return predicted_class, confidence
 
 
 def get_color(soil_type):
@@ -96,6 +105,7 @@ def get_color(soil_type):
         return "Yellow"
     else:
         return "Brown"
+
 
 # ----------------------------
 # Database Functions
@@ -137,6 +147,7 @@ def save_history(color, ph, moisture, image_hash, image_url, soil_type, quality,
 
     conn.commit()
     conn.close()
+
 
 # ----------------------------
 # Routes
@@ -208,7 +219,14 @@ def predict():
                     "image_url": existing[3]
                 })
 
-            soil_type_img = predict_soil_from_image(temp_path)
+            soil_type_img, confidence = predict_soil_from_image(temp_path)
+
+            if soil_type_img == "No matching":
+                os.remove(temp_path)
+                return jsonify({
+                    "error": "No matching soil type detected"
+                }), 400
+
             soil_color = get_color(soil_type_img)
 
             upload_result = cloudinary.uploader.upload(temp_path)
